@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { AlertTriangle, Check, ChevronRight, Cpu, HardDrive, Loader2, MemoryStick, MonitorCog, Power, RefreshCw, ShieldOff, X, Minus } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AGG_REJECTED, AGG_STEPS, type AggEvent, type Diag, type Metrics } from '../../../shared/aggressive'
+import { AGG_REJECTED, AGG_STEPS, GAMES, type AggGame, type AggEvent, type Diag, type Metrics } from '../../../shared/aggressive'
 import { HudCard, cardIn } from '../components/HudCard'
 import { blip, CountUp, Magnetic, Reveal, Tilt } from '../components/Fx'
 import { bus, STEP_PART } from '../gl/bus'
@@ -157,6 +157,8 @@ export function Aggressive() {
   const [before, setBefore] = useState<Metrics | null>(null)
   const [after, setAfter] = useState<Metrics | null>(null)
   const [wuBusy, setWuBusy] = useState(false)
+  const [game, setGame] = useState<AggGame>(() => (localStorage.getItem('misery.game') as AggGame) || 'valorant')
+  const pickGame = (g: AggGame) => { setGame(g); localStorage.setItem('misery.game', g); blip('tick') }
 
   useEffect(() => window.misery.agg.onEvent((e: AggEvent) => {
     if (e.type === 'diag') setDiag(e.data)
@@ -190,7 +192,7 @@ export function Aggressive() {
     log('TWEAKS', `Modo Agressivo: ${steps.length} ajustes`)
     try {
       // localStorage misery.dry=1 runs a no-op simulation (UI testing)
-      await window.misery.agg.run(localStorage.getItem('misery.dry') === '1' ? 'dry' : 'apply', steps.map((s) => s.id))
+      await window.misery.agg.run(localStorage.getItem('misery.dry') === '1' ? 'dry' : 'apply', steps.map((s) => s.id), game)
       bus.mode = 'done'
       setPhase('done')
     } catch (e) {
@@ -218,14 +220,23 @@ export function Aggressive() {
     <div className="space-y-6">
       {/* ---------- hero ---------- */}
       <motion.section variants={cardIn} className="relative pt-2">
-        <div className="label mb-3 flex items-center gap-2 text-[#ff2a3d]"><span className="h-px w-8 bg-[#ff2a3d]" /> Protocolo 01 · Valorant-only</div>
+        <div className="label mb-3 flex items-center gap-2 text-[#ff2a3d]"><span className="h-px w-8 bg-[#ff2a3d]" /> Protocolo 01 · Modo {GAMES[game].name}</div>
         <h1 className="font-display text-[64px] font-bold uppercase leading-[0.9] tracking-[-0.02em]">
           <Reveal text="Modo" /><br />
           <Reveal text="Agressivo" delay={0.15} className="bg-gradient-to-r from-white via-[#ffb3bb] to-[#ff2a3d] bg-clip-text text-transparent" />
         </h1>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="mt-4 max-w-xl text-[15px] leading-relaxed text-fg-2">
-          Sem backup e sem volta pelo app. Desliga tudo do Windows que disputa CPU, RAM e disco com o jogo. Feito para um PC que só roda Valorant.
+          Sem backup e sem volta pelo app. Desliga tudo do Windows que disputa CPU, RAM e disco com o jogo. Feito para um PC só de jogo.
         </motion.p>
+        <div className="mt-6 inline-flex rounded-full border border-line bg-ob-1/70 p-1 backdrop-blur-md">
+          {(Object.keys(GAMES) as AggGame[]).map((g) => (
+            <button key={g} data-hover onClick={() => pickGame(g)} disabled={phase === 'running'}
+              className={`relative rounded-full px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors ${game === g ? 'text-white' : 'text-fg-3 hover:text-fg-2'}`}>
+              {game === g && <motion.span layoutId="game-pill" className="absolute inset-0 rounded-full bg-[#ff2a3d]/20 ring-1 ring-[#ff2a3d]/60 shadow-[0_0_24px_-6px_#ff2a3d]" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
+              <span className="relative">Modo {GAMES[g].name}</span>
+            </button>
+          ))}
+        </div>
       </motion.section>
 
       {/* ---------- diagnostics ---------- */}
@@ -357,7 +368,7 @@ export function Aggressive() {
             </HudCard>
 
             {phase === 'done' && before && after && <BeforeAfter before={before} after={after} reboot={needsReboot} xmp={!!diag?.ram.xmpOff} />}
-            {phase === 'done' && <ValorantGuide />}
+            {phase === 'done' && <GameGuide game={game} />}
             {phase === 'done' && (
               <div className="flex justify-end">
                 <button onClick={() => { setPhase('select'); bus.mode = 'idle' }} className="flex items-center gap-1 text-[11px] uppercase tracking-[0.18em] text-fg-2 hover:text-fg">Voltar <ChevronRight size={14} /></button>
@@ -414,23 +425,18 @@ function BeforeAfter({ before, after, reboot, xmp }: { before: Metrics; after: M
   )
 }
 
-function ValorantGuide() {
-  const rows: [string, string][] = [
-    ['Modo de exibição', 'Tela cheia'], ['Resolução', '1920×1080 (nativa)'], ['Limitar FPS', 'Desligado (ou ~3 abaixo do mínimo estável)'],
-    ['NVIDIA Reflex', 'Ligado + Boost'], ['Renderização multithread', 'Ligada'], ['Qualidade de material / textura / detalhes', 'Baixa'],
-    ['Qualidade da interface', 'Baixa'], ['Vinheta', 'Desligada'], ['V-Sync', 'Desligado'], ['Anti-aliasing', 'MSAA 2x (ou nenhum)'],
-    ['Filtragem anisotrópica', '1x'], ['Melhorar nitidez', 'Desligado'], ['Nitidez experimental', 'Desligada'], ['Bloom / Distorção / Sombras', 'Desligados']
-  ]
+function GameGuide({ game }: { game: AggGame }) {
+  const g = GAMES[game]
   return (
-    <HudCard title="Valorant · R5 1600 + GTX 1650" className="p-6">
+    <HudCard title={`${g.name} · R5 1600 + GTX 1650`} className="p-6">
       <div className="grid grid-cols-2 gap-x-8">
-        {rows.map(([k, v]) => (
+        {g.guide.map(([k, v]) => (
           <div key={k} className="flex items-center justify-between border-b border-line/60 py-2 text-[12.5px]">
             <span className="text-fg-2">{k}</span><span className="font-medium">{v}</span>
           </div>
         ))}
       </div>
-      <p className="mt-4 text-[11.5px] text-fg-3">Esperado nesse hardware: 200–280 FPS em partida, com a CPU como gargalo. Por isso o foco é CPU e RAM, não a GPU.</p>
+      <p className="mt-4 text-[11.5px] text-fg-3">{g.note}</p>
     </HudCard>
   )
 }

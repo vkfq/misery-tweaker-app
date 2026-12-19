@@ -20,7 +20,7 @@ async function isElevated(): Promise<boolean> {
 export type AggMode = 'diag' | 'metrics' | 'apply' | 'dry' | 'wu-on' | 'wu-off'
 
 /** Runs the aggressive script elevated and streams its JSON-lines log to `onEvent` while it works. */
-export async function runAggressive(mode: AggMode, steps: string[], onEvent: (e: AggEvent) => void): Promise<void> {
+export async function runAggressive(mode: AggMode, steps: string[], game: string, onEvent: (e: AggEvent) => void): Promise<void> {
   if (busy) throw new Error('Já existe uma operação em andamento')
   busy = true
   // Not under %TEMP%: the clean step empties it while this script runs.
@@ -30,7 +30,7 @@ export async function runAggressive(mode: AggMode, steps: string[], onEvent: (e:
   const log = join(dir, 'log.jsonl')
   const script = join(dir, 'agg.ps1')
   writeFileSync(log, '')
-  const header = `$Mode = ${q(mode)}\r\n$Steps = @(${steps.map(q).join(',')})\r\n$Log = ${q(log)}\r\n`
+  const header = `$Mode = ${q(mode)}\r\n$Steps = @(${steps.map(q).join(',')})\r\n$Log = ${q(log)}\r\n$Game = ${q(game === 'roblox' ? 'roblox' : 'valorant')}\r\n`
   writeFileSync(script, '\ufeff' + header + lib)
 
   let offset = 0

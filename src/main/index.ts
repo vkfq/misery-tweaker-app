@@ -249,8 +249,8 @@ function registerIpc(): void {
   ipcMain.handle('tweaks:status', () => tweakStatus())
   ipcMain.handle('tweaks:set', (_e, ids: TweakId[], on: boolean) => setTweaks(ids, on))
   ipcMain.handle('tweaks:restoreAll', () => restoreAll())
-  ipcMain.handle('agg:run', (e, mode: AggMode, steps: string[]) =>
-    runAggressive(mode, steps ?? [], (ev) => { if (!e.sender.isDestroyed()) e.sender.send('agg:event', ev) })
+  ipcMain.handle('agg:run', (e, mode: AggMode, steps: string[], game: string) =>
+    runAggressive(mode, steps ?? [], game ?? 'valorant', (ev) => { if (!e.sender.isDestroyed()) e.sender.send('agg:event', ev) })
   )
 }
 

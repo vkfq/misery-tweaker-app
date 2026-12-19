@@ -78,7 +78,7 @@ const api = {
     onApplied: (cb: (v: { crosshair: CrosshairState; look: DisplayLook }) => void) => on('profiles:applied', cb)
   },
   agg: {
-    run: (mode: 'diag' | 'metrics' | 'apply' | 'dry' | 'wu-on' | 'wu-off', steps: string[] = []): Promise<void> => ipcRenderer.invoke('agg:run', mode, steps),
+    run: (mode: 'diag' | 'metrics' | 'apply' | 'dry' | 'wu-on' | 'wu-off', steps: string[] = [], game: 'valorant' | 'roblox' = 'valorant'): Promise<void> => ipcRenderer.invoke('agg:run', mode, steps, game),
     onEvent: (cb: (e: AggEvent) => void) => on('agg:event', cb)
   },
   tweaks: {

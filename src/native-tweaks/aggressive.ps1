@@ -370,8 +370,9 @@ $S['gamemode'] = {
 $S['hags'] = { Reg 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' 'HwSchMode' 2; return 'HwSchMode = 2' }
 
 $S['ifeo'] = {
-  Reg 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\VALORANT-Win64-Shipping.exe\PerfOptions' 'CpuPriorityClass' 3
-  return 'CpuPriorityClass = High'
+  $exe = if ($Game -eq 'roblox') { 'RobloxPlayerBeta.exe' } else { 'VALORANT-Win64-Shipping.exe' }
+  Reg "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\$exe\PerfOptions" 'CpuPriorityClass' 3
+  return "$exe em High"
 }
 
 $S['nvidia'] = {
@@ -420,7 +421,7 @@ $rows
 }
 
 $S['clean'] = {
-  $before = 0; $dirs = @($env:TEMP, "$env:SystemRoot\Temp", "$env:LOCALAPPDATA\NVIDIA\DXCache", "$env:LOCALAPPDATA\NVIDIA\GLCache", "$env:LOCALAPPDATA\D3DSCache", "$env:ProgramData\NVIDIA Corporation\NV_Cache")
+  $before = 0; $dirs = @($env:TEMP, "$env:SystemRoot\Temp")
   foreach ($d in $dirs) {
     if (-not (Test-Path $d)) { continue }
     foreach ($i in Get-ChildItem $d -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike 'misery*' -and $_.FullName -ne (Split-Path $Log -Parent) }) {

@@ -32,9 +32,8 @@ export const AGG_STEPS: AggStep[] = [
   { id: 'power', group: 'on', title: 'Ultimate Performance', desc: 'Plano Desempenho Máximo, processador mínimo 100%, core parking desligado.' },
   { id: 'gamemode', group: 'on', title: 'Game Mode', desc: 'Modo de Jogo ligado.' },
   { id: 'hags', group: 'on', title: 'HAGS', desc: 'Na GTX 1650 o ganho é quase nulo (±1%). Opcional.', reboot: true, optional: true },
-  { id: 'ifeo', group: 'on', title: 'Prioridade alta no Valorant', desc: 'Image File Execution Options: VALORANT-Win64-Shipping.exe sempre em High.' },
-  { id: 'nvidia', group: 'on', title: 'Perfil NVIDIA Valorant', desc: 'Baixa latência Ultra, máximo desempenho, filtragem em alto desempenho, V-Sync off, threaded on (via NVIDIA Profile Inspector).' },
-  { id: 'clean', group: 'clean', title: 'Temp e cache de shader', desc: '%TEMP%, Windows\\Temp, DXCache/GLCache da NVIDIA e D3DSCache.' }
+  { id: 'ifeo', group: 'on', title: 'Prioridade alta no jogo', desc: 'Image File Execution Options: o executável do jogo escolhido sempre em High.' },
+  { id: 'clean', group: 'clean', title: 'Arquivos temporários', desc: '%TEMP% e Windows\\Temp. O cache de shader fica (apagar causa engasgo).' }
 ]
 
 /** Left out on purpose: no measurable gain on this hardware. */
@@ -68,3 +67,17 @@ export type AggEvent =
   | { type: 'metrics'; phase: 'before' | 'after'; data: Metrics }
   | { type: 'done' }
   | { type: 'error'; msg: string }
+
+export type AggGame = 'valorant' | 'roblox'
+export const GAMES: Record<AggGame, { name: string; guide: [string, string][]; note: string }> = {
+  valorant: {
+    name: 'Valorant',
+    guide: [['Modo de exibição', 'Tela cheia'], ['Resolução', '1920×1080 (nativa)'], ['Limitar FPS', 'Desligado (ou ~3 abaixo do mínimo estável)'], ['NVIDIA Reflex', 'Ligado + Boost'], ['Renderização multithread', 'Ligada'], ['Material / textura / detalhes', 'Baixa'], ['Qualidade da interface', 'Baixa'], ['Vinheta', 'Desligada'], ['V-Sync', 'Desligado'], ['Anti-aliasing', 'MSAA 2x (ou nenhum)'], ['Filtragem anisotrópica', '1x'], ['Melhorar nitidez', 'Desligado'], ['Nitidez experimental', 'Desligada'], ['Bloom / Distorção / Sombras', 'Desligados']],
+    note: 'Esperado: 200–280 FPS em partida, com a CPU como gargalo.'
+  },
+  roblox: {
+    name: 'Roblox',
+    guide: [['Modo gráfico', 'Manual'], ['Qualidade gráfica', '1–3 barras'], ['Máx. de quadros por segundo', '240'], ['Tela cheia', 'Ligada (F11)'], ['Painel NVIDIA (RobloxPlayerBeta)', 'Padrão, não force nada']],
+    note: 'Roblox roda quase todo em 1 thread: o 1600 segura ~150–240 FPS dependendo do jogo. Não use FPS unlocker de terceiros (risco de ban pelo Hyperion).'
+  }
+}
