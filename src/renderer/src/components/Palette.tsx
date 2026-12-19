@@ -9,8 +9,8 @@ import { useApp, type Page } from '../state'
 import { t as tr, TWEAK_PT, useT } from '../i18n'
 import { SPRING_MACRO, SPRING_PILL } from '../motion'
 
-export const PAGE_ORDER: Page[] = ['home', 'user', 'tweaks', 'crosshair', 'display', 'wallpapers', 'settings']
-const PAGE_LABEL: Record<Page, string> = { home: 'Home', user: 'User', tweaks: 'Tweaks', crosshair: 'Crosshair', display: 'Display', wallpapers: 'Wallpapers', settings: 'Settings' }
+export const PAGE_ORDER: Page[] = ['home', 'aggressive', 'user', 'tweaks', 'crosshair', 'display', 'wallpapers', 'settings']
+const PAGE_LABEL: Record<Page, string> = { home: 'Home', aggressive: 'Aggressive', user: 'User', tweaks: 'Tweaks', crosshair: 'Crosshair', display: 'Display', wallpapers: 'Wallpapers', settings: 'Settings' }
 
 interface Item { id: string; group: string; label: string; hint?: string; icon: typeof Search; run: () => void | Promise<void> }
 

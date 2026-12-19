@@ -95,3 +95,6 @@ body {
 
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
+
+@keyframes agg-spin { to { transform: rotate(360deg); } }
+html.fx-cursor, html.fx-cursor * { cursor: none !important; }

@@ -11,6 +11,7 @@ import { t as tr, useT, type Lang } from '../i18n'
 interface Prefs { launchOnStartup: boolean; minimizeToTray: boolean; discordRpc: boolean; performanceMode: boolean; reduceMotion: boolean }
 
 export function Settings() {
+  const [sounds, setSounds] = useState(() => localStorage.getItem('misery.sounds') === '1')
   const { appearance: a, lang, set, log, toast } = useApp()
   const t = useT()
   const [prefs, setPrefs] = useState<Prefs | null>(null)
@@ -136,6 +137,7 @@ export function Settings() {
               <Row title={t(LABELS.discordRpc)} desc={t('Shows "Using MISERY" on your Discord profile')} on={prefs.discordRpc} onChange={(v) => setPref('discordRpc', v)} />
               <Row title={t(LABELS.performanceMode)} desc={t('Pauses background video and effects while MISERY is minimized or a game has focus')} on={prefs.performanceMode} onChange={(v) => setPref('performanceMode', v)} />
               <Row title={t(LABELS.reduceMotion)} desc={t('Turns off animations throughout the app')} on={prefs.reduceMotion} onChange={(v) => setPref('reduceMotion', v)} />
+              <Row title={t('Interface Sounds')} desc={t('Subtle clicks and charge sounds (Aggressive Mode)')} on={sounds} onChange={(v) => { localStorage.setItem('misery.sounds', v ? '1' : '0'); setSounds(v) }} />
             </div>
           )}
         </HudCard>

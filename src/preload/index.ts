@@ -5,6 +5,7 @@ import type { DisplayLook, SavedLook } from '../shared/display'
 import type { Appearance } from '../shared/appearance'
 import type { DiscordState } from '../shared/discord'
 import type { GameProfile } from '../shared/profiles'
+import type { AggEvent } from '../shared/aggressive'
 
 type HistoryEntry = { id: number; t: number; kind: 'TWEAKS' | 'CROSSHAIR' | 'DISPLAY' | 'SYSTEM'; msg: string }
 import type { ApplyResult, DisplayInfo, SysInfo } from '../native-tweaks/display'
@@ -75,6 +76,10 @@ const api = {
     apply: (p: GameProfile): Promise<void> => ipcRenderer.invoke('profiles:apply', p),
     onActive: (cb: (id: string | null) => void) => on('profiles:active', cb),
     onApplied: (cb: (v: { crosshair: CrosshairState; look: DisplayLook }) => void) => on('profiles:applied', cb)
+  },
+  agg: {
+    run: (mode: 'diag' | 'metrics' | 'apply' | 'dry' | 'wu-on' | 'wu-off', steps: string[] = []): Promise<void> => ipcRenderer.invoke('agg:run', mode, steps),
+    onEvent: (cb: (e: AggEvent) => void) => on('agg:event', cb)
   },
   tweaks: {
     list: (): Promise<TweakMeta[]> => ipcRenderer.invoke('tweaks:list'),

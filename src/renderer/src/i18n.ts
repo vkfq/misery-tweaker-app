@@ -6,7 +6,7 @@ export type Lang = 'pt-BR' | 'en'
 const PT: Record<string, string> = {
   locale: 'pt-BR',
   // nav / chrome
-  Home: 'Início', User: 'Usuário', Tweaks: 'Otimizações', Crosshair: 'Mira', Display: 'Tela', Settings: 'Configurações',
+  Home: 'Início', Aggressive: 'Agressivo', User: 'Usuário', Tweaks: 'Otimizações', Crosshair: 'Mira', Display: 'Tela', Settings: 'Configurações',
   Minimize: 'Minimizar', Maximize: 'Maximizar', Close: 'Fechar', 'Join our Discord': 'Entre no nosso Discord', 'Join Discord': 'Entrar no Discord',
   // home
   'Input, crosshair, and display calibration in one place.': 'Entrada, mira e calibração de tela em um só lugar.',
@@ -97,6 +97,7 @@ const PT: Record<string, string> = {
   'Desktop wallpaper applied': 'Papel de parede aplicado', 'Original desktop wallpaper restored': 'Papel de parede original restaurado',
   'Pick a wallpaper, then Apply to set it as your Windows desktop (Stretch). Restore brings back your original wallpaper and fit mode.': 'Escolha um papel de parede e clique em Aplicar para colocá-lo na área de trabalho do Windows (Ampliar). Restaurar traz de volta seu papel de parede e ajuste originais.',
   'No wallpapers found in assets/wallpapers.': 'Nenhum papel de parede encontrado em assets/wallpapers.', 'Unsupported file': 'Arquivo não suportado',
+  'Interface Sounds': 'Sons da Interface', 'Subtle clicks and charge sounds (Aggressive Mode)': 'Cliques sutis e som de carga (Modo Agressivo)',
   'Windows refused the wallpaper': 'O Windows recusou o papel de parede', 'Reset to default': 'Redefinir para o padrão'
 }
 

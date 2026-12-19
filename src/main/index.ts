@@ -15,6 +15,7 @@ import { DiscordRpc } from './discord/rpc'
 import { setStartup } from './startup'
 import { applyWallpaper, hasWallpaperBackup, initWallpapers, listWallpapers, restoreWallpaper } from './wallpapers'
 import type { DiscordState } from '../shared/discord'
+import { runAggressive, type AggMode } from '../native-tweaks/aggressive'
 
 registerBgScheme()
 
@@ -248,6 +249,9 @@ function registerIpc(): void {
   ipcMain.handle('tweaks:status', () => tweakStatus())
   ipcMain.handle('tweaks:set', (_e, ids: TweakId[], on: boolean) => setTweaks(ids, on))
   ipcMain.handle('tweaks:restoreAll', () => restoreAll())
+  ipcMain.handle('agg:run', (e, mode: AggMode, steps: string[]) =>
+    runAggressive(mode, steps ?? [], (ev) => { if (!e.sender.isDestroyed()) e.sender.send('agg:event', ev) })
+  )
 }
 
 if (!app.requestSingleInstanceLock()) app.quit()

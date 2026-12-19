@@ -56,3 +56,9 @@ Frameless window w/ custom titlebar. Footer: `MISERY v1.0.0`, `© 2026 MISERY`, 
 - Persist config + backups as JSON in `app.getPath('userData')`.
 - Commands: `npm install`, `npm run dev`, `npm run build` (→ Windows .exe).
 - Tweaks needing admin: request elevation per action; fail gracefully with a toast.
+
+## v1.1 — Aggressive Mode + 3D UI
+- Aggressive: `shared/aggressive.ts` (steps/rejected/types), `native-tweaks/aggressive.ps1` (diag, metrics, steps, wu-on/off, `dry` = no-op simulation; one JSON event per line to $Log), `native-tweaks/aggressive.ts` (elevated runner, tails log, files in %LOCALAPPDATA%\MISERY\run because `clean` empties %TEMP%), IPC `agg:run` / `agg:event`, page `pages/Aggressive.tsx`. No backups by design. `localStorage['misery.dry']='1'` → UI test without touching Windows.
+- 3D: `gl/bus.ts` (mutable per-frame state), `gl/LiveField.tsx` (GLSL particle terrain behind app; color by bus.mode), `gl/PcRig.tsx` (procedural PC, explodes with Home scroll, parts glow per step via STEP_PART, bloom). Procedural instead of Blender GLB: smaller and per-part emissive control.
+- FX: `components/Fx.tsx` (Reveal, Tilt, Magnetic, Cursor, blip sounds via `misery.sounds`, CountUp). Splash = canvas particles assembling cross+logo.
+- Dev testing: `npx electron-vite dev -- --remote-debugging-port=9333 --user-data-dir=<dir>` then CDP screenshots. Fresh PC: npm 11 blocks electron install script; unzip `%LOCALAPPDATA%\electron\Cache\*\electron-v*.zip` into node_modules/electron/dist + path.txt.

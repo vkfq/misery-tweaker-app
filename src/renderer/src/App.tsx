@@ -1,5 +1,7 @@
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
 import { Background } from './components/Background'
+import { LiveField } from './gl/LiveField'
+import { Cursor } from './components/Fx'
 import { useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
 import { Palette, PAGE_ORDER } from './components/Palette'
@@ -7,6 +9,7 @@ import { t as tr } from './i18n'
 import { Sidebar, Titlebar, Toasts } from './components/Chrome'
 import { Splash } from './components/Splash'
 import { Home } from './pages/Home'
+import { Aggressive } from './pages/Aggressive'
 import { User } from './pages/User'
 import { Tweaks } from './pages/Tweaks'
 import { Crosshair } from './pages/Crosshair'
@@ -18,6 +21,7 @@ import { SPRING_MACRO } from './motion'
 
 const pages: Record<Page, () => React.JSX.Element | null> = {
   home: Home,
+  aggressive: Aggressive,
   user: User,
   tweaks: Tweaks,
   crosshair: Crosshair,
@@ -34,7 +38,7 @@ export function App() {
   const [splash, setSplash] = useState(true)
 
   useEffect(() => {
-    const t = setTimeout(() => setSplash(false), 2200)
+    const t = setTimeout(() => setSplash(false), 3000)
     window.misery.config.get().then((c) =>
       set({ crosshairActive: c.crosshairActive, appearance: c.appearance, reduceMotion: c.reduceMotion, performanceMode: c.performanceMode, lang: c.language ?? 'pt-BR' })
     )
@@ -60,7 +64,7 @@ export function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette((v) => !v) }
-      else if (e.ctrlKey && !e.shiftKey && !e.altKey && /^[1-7]$/.test(e.key)) { e.preventDefault(); setPalette(false); useApp.getState().go(PAGE_ORDER[+e.key - 1]) }
+      else if (e.ctrlKey && !e.shiftKey && !e.altKey && /^[1-8]$/.test(e.key)) { e.preventDefault(); setPalette(false); useApp.getState().go(PAGE_ORDER[+e.key - 1]) }
       else if (e.key === 'Escape') setPalette(false)
     }
     window.addEventListener('keydown', onKey)
@@ -92,6 +96,8 @@ export function App() {
     <MotionConfig reducedMotion={reduceMotion ? 'always' : 'never'}>
     <div className={`relative flex h-full flex-col ${reduceMotion || paused ? 'reduce-motion' : ''}`}>
       <Background />
+      {!reduceMotion && <LiveField paused={paused} />}
+      <Cursor />
       <AnimatePresence>{splash && <Splash key="splash" />}</AnimatePresence>
       <Titlebar />
       <div className="relative flex min-h-0 flex-1">
