@@ -54,6 +54,7 @@ Frameless window w/ custom titlebar. Footer: `MISERY v1.0.0`, `© 2026 MISERY`, 
 ## Config / build
 - `.env`: `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`.
 - Persist config + backups as JSON in `app.getPath('userData')`.
+- Public releases: ONLY `npm run build:public` (→ `release/public`, no Discord secret/bot token). The normal build bakes .env secrets into the exe: never publish it.
 - Commands: `npm install`, `npm run dev`, `npm run build` (→ Windows .exe).
 - Tweaks needing admin: request elevation per action; fail gracefully with a toast.
 

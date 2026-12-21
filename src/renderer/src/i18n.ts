@@ -125,7 +125,7 @@ const PT: Record<string, string> = {
   'Discord Account': 'Conta do Discord', Refresh: 'Atualizar', Logout: 'Sair', Online: 'Online', Offline: 'Offline',
   'Member Since': 'Membro Desde', 'Account Created': 'Conta Criada', Role: 'Cargo', Server: 'Servidor', members: 'membros', online: 'online',
   'Connect Discord to show your profile and server details here.': 'Conecte o Discord para mostrar seu perfil e os dados do servidor aqui.',
-  'Add DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET to .env, then rebuild.': 'Adicione DISCORD_CLIENT_ID e DISCORD_CLIENT_SECRET no .env e recompile.',
+  'Discord login is not available in this version.': 'O login do Discord não está disponível nesta versão.',
   'Connect Discord': 'Conectar Discord', 'Waiting for browser…': 'Aguardando o navegador…', Session: 'Sessão', 'Time Running': 'Tempo Rodando',
   History: 'Histórico', Clear: 'Limpar', 'Nothing logged yet.': 'Nada registrado ainda.', ALL: 'TUDO', TWEAKS: 'OTIMIZAÇÕES', CROSSHAIR: 'MIRA',
   DISPLAY: 'TELA', SYSTEM: 'SISTEMA', Member: 'Membro', 'Discord app running': 'App do Discord aberto', 'Discord app not detected': 'App do Discord não detectado',

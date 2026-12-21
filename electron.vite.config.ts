@@ -6,7 +6,9 @@ import { loadEnv } from 'vite'
 
 export default defineConfig(({ mode }) => {
   // DISCORD_* from .env are baked into the main bundle (main process only, never the renderer).
-  const env = loadEnv(mode, process.cwd(), 'DISCORD_')
+  const all = loadEnv(mode, process.cwd(), 'DISCORD_')
+  // Anything baked in can be extracted: `--mode public` (npm run build:public) ships only the client id, so Rich Presence works and login is off.
+  const env = mode === 'public' ? { DISCORD_CLIENT_ID: all.DISCORD_CLIENT_ID } : all
   return {
   main: {
     plugins: [externalizeDepsPlugin()],

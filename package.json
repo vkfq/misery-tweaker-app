@@ -11,7 +11,8 @@
     "build:app": "electron-vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "icon": "node scripts/make-icon.mjs",
-    "build": "npm run icon && electron-vite build && electron-builder --win --x64"
+    "build": "npm run icon && electron-vite build && electron-builder --win --x64",
+    "build:public": "npm run icon && electron-vite build --mode public && electron-builder --win --x64 -c.directories.output=release/public"
   },
   "build": {
     "appId": "com.misery.app",

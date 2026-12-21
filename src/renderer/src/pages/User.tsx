@@ -127,7 +127,7 @@ export function User() {
             <div>
               <p className="text-sm text-fg-2">{t('Connect Discord to show your profile and server details here.')}</p>
               {!d.configured && (
-                <p className="mt-1 text-xs text-amber-400/90">{t('Add DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET to .env, then rebuild.')}</p>
+                <p className="mt-1 text-xs text-amber-400/90">{t('Discord login is not available in this version.')}</p>
               )}
             </div>
             <motion.button
