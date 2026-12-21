@@ -5,7 +5,10 @@ export type Part = 'cpu' | 'gpu' | 'ram' | 'ssd' | 'board'
 export const bus = {
   mode: 'idle' as GlMode,
   charge: 0, // 0..1 while the Aggressive button is held
-  scroll: 0, // 0..1 progress of the Home exploded-view section
+  scroll: 0, // 0..1 explode amount (mirrors bus.explode)
+  explode: 0, // 0 assembled .. 1 fully exploded (tweened per chapter)
+  focus: { cpu: 0, gpu: 0, ram: 0, ssd: 0, board: 0 } as Record<Part, number>, // 1 on the part being showcased
+  cam: { tx: 0, ty: 0.5, tz: 0, dist: 11, az: 0.55, el: 0.62, fov: 38, roll: 0, ox: 0, yaw: 0.6, pitch: 0.38, spin: 0.12 }, // orbit camera + rig pose
   mouse: { x: 0, y: 0 }, // -1..1
   lit: { cpu: 0, gpu: 0, ram: 0, ssd: 0, board: 0 } as Record<Part, number>,
   pulse: 0 // seconds timestamp of the last tweak event (shockwave)
@@ -36,3 +39,8 @@ if (typeof window !== 'undefined') {
     bus.mouse.y = -((e.clientY / window.innerHeight) * 2 - 1)
   }, { passive: true })
 }
+
+/** How far (in rig units) each part travels at explode = 1, and where its visual center sits when assembled. */
+export const EXPLODE = 1.4
+export const PART_DIR: Record<Part, [number, number, number]> = { board: [0, -1.4, 0], cpu: [-1.3, 1.9, -0.6], ram: [1.4, 2.1, -0.8], gpu: [-0.5, 1.3, 1.6], ssd: [1.6, 0.8, 1.3] }
+export const PART_BASE: Record<Part, [number, number, number]> = { board: [0, 0, 0], cpu: [0.05, 0.72, -0.9], ram: [1.35, 0.45, -1.0], gpu: [0.19, 0.55, 1.45], ssd: [0.55, 0.1, 0.3] }

@@ -6,6 +6,7 @@ import type { Appearance } from '../shared/appearance'
 import type { DiscordState } from '../shared/discord'
 import type { GameProfile } from '../shared/profiles'
 import type { AggEvent } from '../shared/aggressive'
+import type { HwInfo } from '../shared/hardware'
 
 type HistoryEntry = { id: number; t: number; kind: 'TWEAKS' | 'CROSSHAIR' | 'DISPLAY' | 'SYSTEM'; msg: string }
 import type { ApplyResult, DisplayInfo, SysInfo } from '../native-tweaks/display'
@@ -68,6 +69,7 @@ const api = {
     apply: (id: string): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('wp:apply', id),
     restore: (): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke('wp:restore')
   },
+  hw: { get: (): Promise<HwInfo | null> => ipcRenderer.invoke('hw:get') },
   sys: { info: (): Promise<SysInfo> => ipcRenderer.invoke('sys:info') },
   profiles: {
     get: (): Promise<{ list: GameProfile[]; auto: boolean; active: string | null }> => ipcRenderer.invoke('profiles:get'),

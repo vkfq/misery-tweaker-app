@@ -4,6 +4,7 @@ import { LiveField } from './gl/LiveField'
 import { Cursor } from './components/Fx'
 import { useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
+import { lenisRef } from './lenisRef'
 import { Palette, PAGE_ORDER } from './components/Palette'
 import { t as tr } from './i18n'
 import { Sidebar, Titlebar, Toasts } from './components/Chrome'
@@ -86,8 +87,9 @@ export function App() {
   useEffect(() => {
     if (lenisOff || !scroller.current || !content.current) return
     const lenis = new Lenis({ wrapper: scroller.current, content: content.current, lerp: 0.18, wheelMultiplier: 0.9, smoothWheel: true })
+    lenisRef.current = lenis
     let id = requestAnimationFrame(function loop(t) { lenis.raf(t); id = requestAnimationFrame(loop) })
-    return () => { cancelAnimationFrame(id); lenis.destroy() }
+    return () => { cancelAnimationFrame(id); lenisRef.current = null; lenis.destroy() }
   }, [lenisOff])
   useEffect(() => { scroller.current?.scrollTo({ top: 0 }) }, [page])
 

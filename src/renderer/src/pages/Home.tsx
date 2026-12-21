@@ -5,10 +5,8 @@ import { Counter, useUptime } from '../components/Counter'
 import { useApp, type Page } from '../state'
 import { useT } from '../i18n'
 import { useSysInfo } from '../components/Readouts'
-import { useEffect, useRef, useState } from 'react'
 import { Magnetic, Reveal } from '../components/Fx'
-import { PcRig } from '../gl/PcRig'
-import { bus } from '../gl/bus'
+import { HwTour } from '../components/HwTour'
 
 const shortcuts: { id: Page; label: string; desc: string; icon: typeof User }[] = [
   { id: 'user', label: 'User', desc: 'Discord account, session & history', icon: User },
@@ -42,7 +40,7 @@ export function Home() {
           </Magnetic>
         </motion.div>
       </section>
-      <Exploded paused={paused} />
+      <HwTour paused={paused} />
       <HudCard className="p-7">
         <div className="flex items-start justify-between gap-6">
           <div className="space-y-4">
@@ -103,59 +101,5 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
       <div className="label mb-2 text-[10px] text-fg-3">{label}</div>
       <div className="text-xl font-semibold">{children}</div>
     </div>
-  )
-}
-
-const PARTS = [
-  { at: 0.18, k: 'CPU', t: 'Ryzen 5 1600', d: 'VBS, mitigações, core parking e prioridade: cada ciclo vai pro jogo.', side: 'left' },
-  { at: 0.34, k: 'RAM', t: 'Memória', d: 'SysMain, indexação e apps em segundo plano saem da frente.', side: 'right' },
-  { at: 0.5, k: 'GPU', t: 'GTX 1650', d: 'HAGS, Game Mode e Game DVR desligado.', side: 'left' },
-  { at: 0.66, k: 'SSD', t: 'Armazenamento', d: 'Sem hibernação, sem Update baixando no meio da partida.', side: 'right' }
-] as const
-
-/** Sticky scroll scene: the PC explodes into parts while labels reveal. */
-function Exploded({ paused }: { paused: boolean }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [p, setP] = useState(0)
-  useEffect(() => {
-    const el = ref.current
-    const scroller = el?.closest('main')
-    if (!el || !scroller) return
-    let raf = 0
-    const update = () => {
-      raf = 0
-      const r = el.getBoundingClientRect()
-      const k = Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight * 0.85)))
-      bus.scroll = k
-      setP(k)
-    }
-    const on = () => { if (!raf) raf = requestAnimationFrame(update) }
-    scroller.addEventListener('scroll', on, { passive: true })
-    update()
-    return () => { scroller.removeEventListener('scroll', on); cancelAnimationFrame(raf); bus.scroll = 0 }
-  }, [])
-  return (
-    <section ref={ref} className="relative" style={{ height: '230vh' }}>
-      <div className="sticky top-0 flex h-[85vh] items-center">
-        <div className="absolute inset-y-0 -left-8 -right-8 [mask-image:radial-gradient(ellipse_75%_70%_at_50%_50%,#000_55%,transparent)]"><PcRig paused={paused} /></div>
-        <div className="pointer-events-none relative grid h-full w-full grid-cols-2 items-center">
-          {PARTS.map((x) => {
-            const o = Math.max(0, Math.min(1, (p - x.at) * 8)) * Math.max(0, Math.min(1, (x.at + 0.3 - p) * 8))
-            return (
-              <div key={x.k} className={`absolute top-1/2 w-64 ${x.side === 'left' ? 'left-0' : 'right-0 text-right'}`}
-                style={{ opacity: o, transform: `translateY(calc(-50% + ${(1 - o) * 24}px))` }}>
-                <div className="num text-[10px] tracking-[0.3em] text-[#ff2a3d]">{x.k} ·· 0{PARTS.indexOf(x) + 1}</div>
-                <div className="mt-2 font-display text-3xl font-bold uppercase tracking-tight">{x.t}</div>
-                <div className="mt-2 text-[13px] leading-relaxed text-fg-2">{x.d}</div>
-              </div>
-            )
-          })}
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-center" style={{ opacity: 1 - Math.min(1, p * 6) }}>
-            <div className="label text-[9px] text-fg-3">role para desmontar</div>
-            <div className="mx-auto mt-2 h-8 w-px animate-pulse bg-gradient-to-b from-fg/60 to-transparent" />
-          </div>
-        </div>
-      </div>
-    </section>
   )
 }

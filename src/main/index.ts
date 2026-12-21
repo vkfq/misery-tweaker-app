@@ -15,6 +15,7 @@ import { DiscordRpc } from './discord/rpc'
 import { setStartup } from './startup'
 import { applyWallpaper, hasWallpaperBackup, initWallpapers, listWallpapers, restoreWallpaper } from './wallpapers'
 import type { DiscordState } from '../shared/discord'
+import { getHardware } from './hardware'
 import { runAggressive, type AggMode } from '../native-tweaks/aggressive'
 
 registerBgScheme()
@@ -240,6 +241,7 @@ function registerIpc(): void {
   ipcMain.handle('wp:apply', (_e, id: string) => applyWallpaper(id))
   ipcMain.handle('wp:restore', () => restoreWallpaper())
   ipcMain.handle('sys:info', () => sysInfo())
+  ipcMain.handle('hw:get', () => getHardware())
   ipcMain.handle('profiles:get', () => ({ list: config.data.profiles, auto: config.data.profilesAuto, active: activeProfile() }))
   ipcMain.handle('profiles:set', (_e, list: GameProfile[]) => config.set({ profiles: list }).profiles)
   ipcMain.handle('profiles:auto', (_e, v: boolean) => config.set({ profilesAuto: v }).profilesAuto)

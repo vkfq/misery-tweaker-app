@@ -3,7 +3,8 @@ import { Environment, Float, Lightformer, RoundedBox } from '@react-three/drei'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import { useMemo, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
-import { ACCENT, bus, type Part } from './bus'
+import { ACCENT, bus, EXPLODE, PART_DIR, type Part } from './bus'
+import type { HwInfo } from '../../../shared/hardware'
 import boardUrl from '../assets/tex/board.webp'
 import brushedUrl from '../assets/tex/brushed.webp'
 import cpuUrl from '../assets/tex/cpu.webp'
@@ -45,21 +46,21 @@ const glowMat = (base = '#16161a') => {
   return m
 }
 
-/** One explodable part: slides along `dir` with scroll and glows when its tweaks run. */
-function Piece({ part, dir, children }: { part: Part; dir: [number, number, number]; children: ReactNode }) {
+/** One explodable part: slides along its direction with bus.explode, sways when it is the showcased part, glows when its tweaks run. */
+function Piece({ part, children }: { part: Part; children: ReactNode }) {
   const g = useRef<THREE.Group>(null)
   const mats = useRef<THREE.MeshStandardMaterial[]>([])
-  const v = useMemo(() => new THREE.Vector3(...dir), [dir])
-  useFrame((_, dt) => {
+  const v = useMemo(() => new THREE.Vector3(...PART_DIR[part]), [part])
+  useFrame((s, dt) => {
     if (!g.current) return
-    // ease-in-out on scroll progress; parts leave in sequence by their distance
-    const p = THREE.MathUtils.smoothstep(bus.scroll, 0.08, 0.7)
-    g.current.position.copy(v).multiplyScalar(p)
-    g.current.rotation.y = p * 0.25 * Math.sign(dir[0] || 1)
+    g.current.position.copy(v).multiplyScalar(bus.explode * EXPLODE)
+    const f = bus.focus[part], t = s.clock.elapsedTime
+    g.current.rotation.y = f * Math.sin(t * 0.6) * 0.32
+    g.current.position.y += f * Math.sin(t * 0.9) * 0.05
     // decay the glow so each step reads as a flash
     bus.lit[part] = Math.max(0, bus.lit[part] - dt * 0.35)
     if (!mats.current.length) g.current.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial; if (m?.userData?.glow) mats.current.push(m) })
-    for (const m of mats.current) m.emissiveIntensity = 0.15 + bus.lit[part] * 6
+    for (const m of mats.current) m.emissiveIntensity = 0.15 + bus.lit[part] * 6 + f * 0.5
   })
   return <group ref={g}>{children}</group>
 }
@@ -129,11 +130,12 @@ function Cpu() {
   )
 }
 
-function Ram() {
+const RAM_SLOTS: Record<number, number[]> = { 1: [1], 2: [1, 3], 3: [0, 1, 3], 4: [0, 1, 2, 3] }
+function Ram({ sticks }: { sticks: number }) {
   const m = useMemo(() => glowMat('#1c1d22'), [])
   return (
     <group position={[1.06, 0.45, -1.0]}>
-      {[0, 1, 2, 3].map((i) => (
+      {RAM_SLOTS[Math.max(1, Math.min(4, sticks))].map((i) => (
         <group key={i} position={[i * 0.19, 0, 0]}>
           <mesh material={pcb}><boxGeometry args={[0.03, 0.7, 2.2]} /></mesh>
           {/* printed spreader on both sides */}
@@ -180,44 +182,79 @@ function Gpu() {
   )
 }
 
-function Ssd() {
+function canvasLabel(title: string, sub: string) {
+  const cv = document.createElement('canvas')
+  cv.width = 512; cv.height = 256
+  const c = cv.getContext('2d')!
+  const g = c.createLinearGradient(0, 0, 512, 256); g.addColorStop(0, '#2c2e35'); g.addColorStop(1, '#121317')
+  c.fillStyle = g; c.fillRect(0, 0, 512, 256)
+  c.fillStyle = '#f1f2f5'; c.font = 'bold 70px sans-serif'; c.fillText('MISERY', 28, 90)
+  c.fillStyle = '#ff2a3d'; c.fillRect(0, 118, 512, 10)
+  c.fillStyle = '#d7d9df'; c.font = 'bold 34px monospace'; c.fillText(title.slice(0, 26), 28, 180)
+  c.font = '28px monospace'; c.fillText(sub, 28, 222)
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
+  return new THREE.MeshStandardMaterial({ map: t, metalness: 0.3, roughness: 0.5 })
+}
+
+function Ssd({ kind, name, gb }: { kind: 'NVMe' | 'SSD' | 'HDD'; name: string; gb: number }) {
   const m = useMemo(() => glowMat('#202127'), [])
+  const label = useMemo(() => canvasLabel(name.replace(/\s+/g, ' ').trim(), gb >= 1000 ? `${(gb / 1000).toFixed(1).replace('.0', '')} TB` : `${gb} GB`), [name, gb])
+  if (kind === 'NVMe') {
+    return (
+      <group position={[0.55, 0.1, 0.3]}>
+        <mesh material={pcb}><boxGeometry args={[0.95, 0.03, 0.26]} /></mesh>
+        <mesh position={[0, 0.0155, 0]} rotation={[-Math.PI / 2, 0, 0]} material={ssdM}><planeGeometry args={[0.95, 0.26]} /></mesh>
+        <mesh position={[0, 0, 0.135]} material={m}><boxGeometry args={[0.9, 0.012, 0.012]} /></mesh>
+      </group>
+    )
+  }
+  const hdd = kind === 'HDD'
+  const [w, h, d] = hdd ? [1.3, 0.2, 0.9] : [1.0, 0.1, 0.7]
   return (
-    <group position={[0.55, 0.1, 0.3]}>
-      <mesh material={pcb}><boxGeometry args={[0.95, 0.03, 0.26]} /></mesh>
-      <mesh position={[0, 0.0155, 0]} rotation={[-Math.PI / 2, 0, 0]} material={ssdM}><planeGeometry args={[0.95, 0.26]} /></mesh>
-      <mesh position={[0, 0, 0.135]} material={m}><boxGeometry args={[0.9, 0.012, 0.012]} /></mesh>
+    <group position={[0.55, 0.1 + h / 2, 0.3]}>
+      <mesh material={hdd ? silverM : darkM}><boxGeometry args={[w, h, d]} /></mesh>
+      <mesh position={[0, h / 2 + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} material={label}><planeGeometry args={[w * 0.8, d * 0.62]} /></mesh>
+      <mesh position={[0, 0, d / 2 + 0.006]} material={m}><boxGeometry args={[w * 0.9, 0.012, 0.012]} /></mesh>
+      <mesh position={[-w / 2 + 0.12, -h / 2 + 0.03, -d / 2 - 0.04]} material={goldM}><boxGeometry args={[0.25, 0.04, 0.08]} /></mesh>
     </group>
   )
 }
 
-function Rig() {
+const tgt = new THREE.Vector3()
+function Rig({ hw }: { hw: HwInfo }) {
   const root = useRef<THREE.Group>(null)
   useFrame((s, dt) => {
-    if (!root.current) return
-    const spin = 0.12 + bus.charge * 1.6
-    root.current.rotation.y += dt * spin
-    root.current.rotation.x += ((bus.mouse.y * 0.18 + 0.38 - bus.scroll * 0.25) - root.current.rotation.x) * 0.05
-    root.current.position.y = Math.sin(s.clock.elapsedTime * 0.8) * 0.06
-    // dolly out while exploding so parts never leave the frame
-    const z = 8.6 + THREE.MathUtils.smoothstep(bus.scroll, 0.05, 0.7) * 3.4
-    s.camera.position.z += (z - s.camera.position.z) * 0.08
-    s.camera.position.y += (3.4 + bus.scroll * 1.2 - s.camera.position.y) * 0.08
-    s.camera.lookAt(0, 0.6, 0)
+    const r = root.current
+    if (!r) return
+    const c = bus.cam
+    c.yaw += dt * (c.spin + bus.charge * 1.6)
+    bus.scroll = bus.explode
+    r.rotation.set(c.pitch, c.yaw, 0)
+    r.position.y = Math.sin(s.clock.elapsedTime * 0.8) * 0.04
+    r.updateWorldMatrix(true, false)
+    tgt.set(c.tx, c.ty, c.tz)
+    r.localToWorld(tgt)
+    const ce = Math.cos(c.el), cam = s.camera as THREE.PerspectiveCamera
+    cam.position.set(tgt.x + Math.sin(c.az) * ce * c.dist + bus.mouse.x * 0.25, tgt.y + Math.sin(c.el) * c.dist + bus.mouse.y * 0.15, tgt.z + Math.cos(c.az) * ce * c.dist)
+    cam.fov = c.fov
+    cam.lookAt(tgt)
+    if (c.roll) cam.rotateZ(c.roll)
+    cam.filmOffset = c.ox * cam.getFilmWidth()
+    cam.updateProjectionMatrix()
   })
   return (
-    <group ref={root} rotation={[0.38, 0.6, 0]}>
-      <Piece part="board" dir={[0, -1.4, 0]}><Board /></Piece>
-      <Piece part="cpu" dir={[-1.3, 1.9, -0.6]}><Cpu /></Piece>
-      <Piece part="ram" dir={[1.4, 2.1, -0.8]}><Ram /></Piece>
-      <Piece part="gpu" dir={[-0.5, 1.3, 1.6]}><Gpu /></Piece>
-      <Piece part="ssd" dir={[1.6, 0.8, 1.3]}><Ssd /></Piece>
+    <group ref={root}>
+      <Piece part="board"><Board /></Piece>
+      <Piece part="cpu"><Cpu /></Piece>
+      <Piece part="ram"><Ram sticks={hw.ram.sticks} /></Piece>
+      <Piece part="gpu"><Gpu /></Piece>
+      <Piece part="ssd"><Ssd kind={hw.disk.kind} name={hw.disk.name} gb={hw.disk.sizeGB} /></Piece>
     </group>
   )
 }
 
 /** The exploded 3D PC. `paused` freezes rendering (window hidden / game running). */
-export function PcRig({ paused, height }: { paused: boolean; height?: number }) {
+export function PcRig({ paused, height, hw }: { paused: boolean; height?: number; hw: HwInfo }) {
   return (
     <div style={{ height: height ?? '100%' }} className="relative w-full">
       <Canvas frameloop={paused ? 'never' : 'always'} dpr={[1, 1.5]} camera={{ position: [0, 3.4, 8.6], fov: 38 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
@@ -231,8 +268,8 @@ export function PcRig({ paused, height }: { paused: boolean; height?: number }) 
           <Lightformer intensity={1} position={[-6, 1, 2]} rotation-y={Math.PI / 2} scale={[6, 1, 1]} color={ACCENT} />
           <Lightformer intensity={1.4} position={[6, 1, 2]} rotation-y={-Math.PI / 2} scale={[6, 1, 1]} />
         </Environment>
-        <Float speed={1.2} rotationIntensity={0.05} floatIntensity={0.25}>
-          <Rig />
+        <Float speed={1.2} rotationIntensity={0.02} floatIntensity={0.15}>
+          <Rig hw={hw} />
         </Float>
         <EffectComposer multisampling={0}>
           <Bloom intensity={1.0} luminanceThreshold={0.8} luminanceSmoothing={0.2} mipmapBlur />
