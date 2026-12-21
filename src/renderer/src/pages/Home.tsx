@@ -109,7 +109,7 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
 const PARTS = [
   { at: 0.18, k: 'CPU', t: 'Ryzen 5 1600', d: 'VBS, mitigações, core parking e prioridade: cada ciclo vai pro jogo.', side: 'left' },
   { at: 0.34, k: 'RAM', t: 'Memória', d: 'SysMain, indexação e apps em segundo plano saem da frente.', side: 'right' },
-  { at: 0.5, k: 'GPU', t: 'GTX 1650', d: 'Perfil NVIDIA de baixa latência, Game DVR desligado.', side: 'left' },
+  { at: 0.5, k: 'GPU', t: 'GTX 1650', d: 'HAGS, Game Mode e Game DVR desligado.', side: 'left' },
   { at: 0.66, k: 'SSD', t: 'Armazenamento', d: 'Sem hibernação, sem Update baixando no meio da partida.', side: 'right' }
 ] as const
 
