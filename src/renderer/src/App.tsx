@@ -16,6 +16,7 @@ import { Tweaks } from './pages/Tweaks'
 import { Crosshair } from './pages/Crosshair'
 import { Display } from './pages/Display'
 import { Settings } from './pages/Settings'
+import { Cleanup } from './pages/Cleanup'
 import { Wallpapers } from './pages/Wallpapers'
 import { useApp, type Page } from './state'
 import { SPRING_MACRO } from './motion'
@@ -23,6 +24,7 @@ import { SPRING_MACRO } from './motion'
 const pages: Record<Page, () => React.JSX.Element | null> = {
   home: Home,
   aggressive: Aggressive,
+  cleanup: Cleanup,
   user: User,
   tweaks: Tweaks,
   crosshair: Crosshair,
@@ -60,12 +62,12 @@ export function App() {
   const tweakCount = useApp((s) => s.activeTweaks.length)
   useEffect(() => window.misery.discord.activity(tweakCount), [tweakCount])
 
-  // Keyboard: Ctrl+K palette, Ctrl+1..6 pages, Esc closes the palette.
+  // Keyboard: Ctrl+K palette, Ctrl+1..9 pages, Esc closes the palette.
   const [palette, setPalette] = useState(false)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette((v) => !v) }
-      else if (e.ctrlKey && !e.shiftKey && !e.altKey && /^[1-8]$/.test(e.key)) { e.preventDefault(); setPalette(false); useApp.getState().go(PAGE_ORDER[+e.key - 1]) }
+      else if (e.ctrlKey && !e.shiftKey && !e.altKey && /^[1-9]$/.test(e.key)) { e.preventDefault(); setPalette(false); useApp.getState().go(PAGE_ORDER[+e.key - 1]) }
       else if (e.key === 'Escape') setPalette(false)
     }
     window.addEventListener('keydown', onKey)

@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { APPEARANCE_DEFAULTS, type Appearance } from '../../shared/appearance'
 
-export type Page = 'home' | 'aggressive' | 'user' | 'tweaks' | 'crosshair' | 'display' | 'wallpapers' | 'settings'
+export type Page = 'home' | 'aggressive' | 'cleanup' | 'user' | 'tweaks' | 'crosshair' | 'display' | 'wallpapers' | 'settings'
 export type HistoryKind = 'TWEAKS' | 'CROSSHAIR' | 'DISPLAY' | 'SYSTEM'
 export interface HistoryEntry { id: number; t: number; kind: HistoryKind; msg: string }
 export interface Toast { id: number; msg: string; ms: number; action?: { label: string; fn: () => void } }
@@ -28,7 +28,7 @@ interface AppState {
   set: (p: Partial<AppState>) => void
 }
 
-const order: Page[] = ['home', 'aggressive', 'user', 'tweaks', 'crosshair', 'display', 'wallpapers', 'settings']
+const order: Page[] = ['home', 'aggressive', 'cleanup', 'user', 'tweaks', 'crosshair', 'display', 'wallpapers', 'settings']
 let seq = 0
 
 export const useApp = create<AppState>((set, get) => ({

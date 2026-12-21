@@ -4,7 +4,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import lib from './aggressive.ps1?raw'
+import cleanLib from './clean.ps1?raw'
 import type { AggEvent } from '../shared/aggressive'
+import type { CleanEvent, CleanMode } from '../shared/clean'
 
 const run = promisify(execFile)
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`
@@ -19,8 +21,17 @@ async function isElevated(): Promise<boolean> {
 
 export type AggMode = 'diag' | 'metrics' | 'apply' | 'dry' | 'wu-on' | 'wu-off'
 
-/** Runs the aggressive script elevated and streams its JSON-lines log to `onEvent` while it works. */
-export async function runAggressive(mode: AggMode, steps: string[], game: string, onEvent: (e: AggEvent) => void): Promise<void> {
+export function runAggressive(mode: AggMode, steps: string[], game: string, onEvent: (e: AggEvent) => void): Promise<void> {
+  return runElevated(lib, `$Mode = ${q(mode)}\r\n$Steps = @(${steps.map(q).join(',')})\r\n$Game = ${q(game === 'roblox' ? 'roblox' : 'valorant')}\r\n`, onEvent)
+}
+
+export function runClean(mode: CleanMode, ids: string[], onEvent: (e: CleanEvent) => void): Promise<void> {
+  const env = (k: string) => { const v = process.env[k]; if (!v) throw new Error(`${k} não definido`); return q(v) }
+  return runElevated(cleanLib, `$Mode = ${q(mode)}\r\n$Ids = @(${ids.map(q).join(',')})\r\n$UserHome = ${env('USERPROFILE')}\r\n$Local = ${env('LOCALAPPDATA')}\r\n$Roaming = ${env('APPDATA')}\r\n`, onEvent, mode === 'clean')
+}
+
+/** Runs a script elevated and streams its JSON-lines log to `onEvent` while it works. */
+async function runElevated<E extends { type: string }>(body: string, vars: string, onEvent: (e: E | { type: 'done' }) => void, needsAdmin = true): Promise<void> {
   if (busy) throw new Error('Já existe uma operação em andamento')
   busy = true
   // Not under %TEMP%: the clean step empties it while this script runs.
@@ -30,8 +41,8 @@ export async function runAggressive(mode: AggMode, steps: string[], game: string
   const log = join(dir, 'log.jsonl')
   const script = join(dir, 'agg.ps1')
   writeFileSync(log, '')
-  const header = `$Mode = ${q(mode)}\r\n$Steps = @(${steps.map(q).join(',')})\r\n$Log = ${q(log)}\r\n$Game = ${q(game === 'roblox' ? 'roblox' : 'valorant')}\r\n`
-  writeFileSync(script, '\ufeff' + header + lib)
+  const header = `${vars}$Log = ${q(log)}\r\n`
+  writeFileSync(script, '\ufeff' + header + body)
 
   let offset = 0
   let pending = ''
@@ -47,7 +58,7 @@ export async function runAggressive(mode: AggMode, steps: string[], game: string
     for (const l of lines) {
       if (!l.trim()) continue
       try {
-        const e = JSON.parse(l) as AggEvent
+        const e = JSON.parse(l) as E
         if (e.type === 'done') finished = true
         onEvent(e)
       } catch { /* partial line */ }
@@ -56,7 +67,7 @@ export async function runAggressive(mode: AggMode, steps: string[], game: string
   const timer = setInterval(pump, 200)
   try {
     const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', script]
-    if (await isElevated()) {
+    if (!needsAdmin || await isElevated()) {
       await new Promise<void>((res, rej) => {
         const p = spawn('powershell.exe', args, { windowsHide: true, stdio: 'ignore' })
         p.on('exit', () => res())

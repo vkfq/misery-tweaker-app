@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Copy, Flame, Crosshair, Home, Minus, Monitor, Settings, Square, SlidersHorizontal, User, X, Image as ImageIcon } from 'lucide-react'
+import { Copy, Eraser, Flame, Crosshair, Home, Minus, Monitor, Settings, Square, SlidersHorizontal, User, X, Image as ImageIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { SPRING_MACRO } from '../motion'
 import { useApp, type Page } from '../state'
@@ -32,6 +32,7 @@ export function Titlebar() {
 const nav: { id: Page; label: string; icon: typeof Home }[] = [
   { id: 'home', label: 'Home', icon: Home },
   { id: 'aggressive', label: 'Aggressive', icon: Flame },
+  { id: 'cleanup', label: 'Cleanup', icon: Eraser },
   { id: 'user', label: 'User', icon: User },
   { id: 'tweaks', label: 'Tweaks', icon: SlidersHorizontal },
   { id: 'crosshair', label: 'Crosshair', icon: Crosshair },

@@ -6,6 +6,7 @@ import type { Appearance } from '../shared/appearance'
 import type { DiscordState } from '../shared/discord'
 import type { GameProfile } from '../shared/profiles'
 import type { AggEvent } from '../shared/aggressive'
+import type { CleanEvent, CleanMode } from '../shared/clean'
 import type { HwInfo } from '../shared/hardware'
 
 type HistoryEntry = { id: number; t: number; kind: 'TWEAKS' | 'CROSSHAIR' | 'DISPLAY' | 'SYSTEM'; msg: string }
@@ -82,6 +83,10 @@ const api = {
   agg: {
     run: (mode: 'diag' | 'metrics' | 'apply' | 'dry' | 'wu-on' | 'wu-off', steps: string[] = [], game: 'valorant' | 'roblox' = 'valorant'): Promise<void> => ipcRenderer.invoke('agg:run', mode, steps, game),
     onEvent: (cb: (e: AggEvent) => void) => on('agg:event', cb)
+  },
+  clean: {
+    run: (mode: CleanMode, ids: string[] = []): Promise<void> => ipcRenderer.invoke('clean:run', mode, ids),
+    onEvent: (cb: (e: CleanEvent) => void) => on('clean:event', cb)
   },
   tweaks: {
     list: (): Promise<TweakMeta[]> => ipcRenderer.invoke('tweaks:list'),

@@ -16,7 +16,8 @@ import { setStartup } from './startup'
 import { applyWallpaper, hasWallpaperBackup, initWallpapers, listWallpapers, restoreWallpaper } from './wallpapers'
 import type { DiscordState } from '../shared/discord'
 import { getHardware } from './hardware'
-import { runAggressive, type AggMode } from '../native-tweaks/aggressive'
+import type { CleanMode } from '../shared/clean'
+import { runAggressive, runClean, type AggMode } from '../native-tweaks/aggressive'
 
 registerBgScheme()
 
@@ -251,6 +252,9 @@ function registerIpc(): void {
   ipcMain.handle('tweaks:status', () => tweakStatus())
   ipcMain.handle('tweaks:set', (_e, ids: TweakId[], on: boolean) => setTweaks(ids, on))
   ipcMain.handle('tweaks:restoreAll', () => restoreAll())
+  ipcMain.handle('clean:run', (e, mode: CleanMode, ids: string[]) =>
+    runClean(mode, ids ?? [], (ev) => { if (!e.sender.isDestroyed()) e.sender.send('clean:event', ev) })
+  )
   ipcMain.handle('agg:run', (e, mode: AggMode, steps: string[], game: string) =>
     runAggressive(mode, steps ?? [], game ?? 'valorant', (ev) => { if (!e.sender.isDestroyed()) e.sender.send('agg:event', ev) })
   )
